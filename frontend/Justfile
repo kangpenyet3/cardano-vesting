@@ -1,0 +1,22 @@
+# cardano-vesting frontend — Vite + TypeScript dApp (preprod)
+default:
+    @just --list
+
+# Install dependencies.
+install:
+    npm install
+
+# Typecheck + production build.
+build:
+    npm run build
+
+# Run the dev server (http://localhost:5173).
+dev:
+    npm run dev
+
+# Preview the production build.
+preview:
+    npm run preview
+
+clean:
+    rm -rf node_modules dist

@@ -28,6 +28,11 @@ test-off-chain:
     @echo '{{BOLD + CYAN}}▶ off-chain · testing · MeshJS{{NORMAL}}'
     @just -f off-chain/Justfile test
 
+# --- Frontend (Vite dApp) ---
+frontend:
+    @echo '{{BOLD + CYAN}}▶ frontend · dev server · Vite{{NORMAL}}'
+    @just -f frontend/Justfile dev
+
 # --- Devnet (Yaci DevKit) ---
 test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'

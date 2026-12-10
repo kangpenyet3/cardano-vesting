@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>cardano-vesting — linear vesting on preprod</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>cardano-vesting</h1>
+        <p class="subtitle">
+          Linear vesting on Cardano <span class="badge">preprod</span>
+          <span class="badge" id="providerBadge">provider: …</span>
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>Script</h2>
+        <dl>
+          <dt>Script address</dt>
+          <dd><code id="scriptAddress">…</code></dd>
+          <dt>Script hash</dt>
+          <dd><code id="scriptHash">…</code></dd>
+        </dl>
+        <p class="muted">
+          One parameter-free validator serves every vesting position;
+          positions are distinguished by their datum.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Wallet</h2>
+        <div id="walletList"><p class="muted">Detecting installed CIP-30 wallets…</p></div>
+        <p id="walletStatus" class="muted">Not connected.</p>
+        <dl id="walletInfo" hidden>
+          <dt>Address</dt>
+          <dd><code id="walletAddress"></code></dd>
+          <dt>Balance</dt>
+          <dd id="walletBalance">…</dd>
+        </dl>
+        <button id="disconnectBtn" type="button" hidden>Disconnect</button>
+      </section>
+
+      <section class="card">
+        <h2>Lock a vesting position</h2>
+        <form id="lockForm">
+          <label>
+            Beneficiary address
+            <input id="beneficiary" type="text" required
+              placeholder="addr_test1…" autocomplete="off" />
+          </label>
+          <label>
+            Amount (ADA)
+            <input id="amountAda" type="number" required min="2" step="0.000001"
+              placeholder="e.g. 100" />
+          </label>
+          <label>
+            Start time
+            <input id="startTime" type="datetime-local" required />
+          </label>
+          <label>
+            End time (fully vested)
+            <input id="endTime" type="datetime-local" required />
+          </label>
+          <label>
+            Recovery time (locker may cancel after this)
+            <input id="recoveryTime" type="datetime-local" required />
+          </label>
+          <button id="lockBtn" type="submit">Lock</button>
+        </form>
+        <p id="lockStatus" class="muted">
+          Connect a wallet first — you lock as the locker.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Vesting positions at the script</h2>
+        <p>
+          <button id="refreshBtn" type="button">Refresh</button>
+          <span id="positionsStatus" class="muted"></span>
+        </p>
+        <div id="positions"><p class="muted">Loading…</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Activity</h2>
+        <div id="log" aria-live="polite"></div>
+      </section>
+
+      <footer class="muted">
+        Testnet only. Transactions are built by
+        <code>cardano-vesting-off-chain</code> (<code>VestingContract</code>)
+        against the preprod network and submitted through your own wallet —
+        nothing here ever asks for a seed phrase or private key.
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
