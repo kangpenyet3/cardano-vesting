@@ -1,4 +1,4 @@
-# Off-chain component (MeshJS) — GiftCard
+# Off-chain component (MeshJS) — linear vesting
 # Part of cardano-vesting
 #
 # @meshsdk/core is pinned exactly in package.json. Since 1.9.2, MeshWallet
@@ -7,10 +7,16 @@
 # (see src/node.ts). Otherwise a transaction built right after another one
 # spends UTxOs that one already spent ("Unknown transaction input"). Re-run the
 # devnet integration test before bumping it.
+#
+# Transaction parts come from @contracts-library/meshjs (the upstream
+# off-chain SDK for the ContractsLibrary vesting validator our on-chain code
+# wraps). Its bundled validator is byte-identical to our blueprint's
+# linear_vesting.spend (same script hash); VestingContract verifies that on
+# every construction.
 
 # Install dependencies only when needed — node_modules is missing, or
 # package.json changed since the last install. Keeps repeat runs fast and quiet
-# (no npm output at all when deps are already up to date). 
+# (no npm output at all when deps are already up to date).
 #`--no-fund --no-audit --loglevel=error` trims npm's noise when it does run.
 # Delete node_modules (or `just clean`) to force a fresh install.
 _install:
@@ -27,16 +33,25 @@ test: _install
 dev: _install
     npm run start
 
-# Create a gift card: mint a token and lock <lovelace> at the script address.
-# Submits to the local devnet if one is running (INDEXER_URL in ../.env), else
-# to Demeter (needs DEMETER_API_KEY). Needs MNEMONIC either way — see
-# .env.example.
-create token lovelace: _install
-    npx tsx src/cli.ts create {{token}} {{lovelace}}
+# Show the vesting script address for the configured network.
+address: _install
+    npx tsx src/cli.ts address --network ${CARDANO_NETWORK:-preprod}
 
-# Redeem the gift card produced by the create transaction <txhash>.
-redeem txhash: _install
-    npx tsx src/cli.ts redeem {{txhash}}
+# Lock assets into a vesting schedule. Times accept POSIX ms or ISO dates.
+# Example: just -f off-chain/Justfile lock addr_test1... 2026-12-11T00:00:00Z 2026-12-13T00:00:00Z 2026-12-14T00:00:00Z 5000000
+# Submits to the local devnet if one is running (INDEXER_URL in ../.env), else
+# to Blockfrost/Koios (needs BLOCKFROST_API_KEY or KOIOS_API_KEY). Needs
+# MNEMONIC either way — see .env.example.
+lock beneficiary start end recovery ada: _install
+    npx tsx src/cli.ts lock --beneficiary {{beneficiary}} --start {{start}} --end {{end}} --recovery {{recovery}} --ada {{ada}}
+
+# Claim the vested portion of the vesting UTxO produced by the lock tx <txhash>.
+claim txhash: _install
+    npx tsx src/cli.ts claim {{txhash}}
+
+# Cancel (recover) the vesting UTxO produced by the lock tx <txhash> after recovery time.
+cancel txhash: _install
+    npx tsx src/cli.ts cancel {{txhash}}
 
 clean:
     @rm -rf node_modules dist
