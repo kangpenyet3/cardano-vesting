@@ -21,5 +21,6 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Documents
 
-- [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
-  generated project. Replace it with your own protocol's spec.
+- [`vesting.md`](vesting.md): the linear vesting protocol (ContractsLibrary
+  `vesting/linear`): beneficiary claims on a linear schedule, locker
+  recovers after `recovery_time`.
