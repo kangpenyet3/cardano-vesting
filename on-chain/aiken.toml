@@ -1,0 +1,18 @@
+name = "cardano-vesting/on-chain"
+version = "0.0.0"
+compiler = "v1.1.24"
+plutus = "v3"
+license = "Apache-2.0"
+description = "On-chain validators for cardano-vesting"
+
+[repository]
+user = "cardano-vesting"
+project = "on-chain"
+platform = "github"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "v4.0.0"
+source = "github"
+
+[config]
