@@ -147,8 +147,18 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       return new BlockfrostProvider(config.projectId);
     case "koios":
       return new KoiosProvider(config.network, config.token);
-    case "koios-url":
-      return new KoiosProvider(config.url);
+    case "koios-url": {
+      // Mesh's KoiosProvider(url) always sends `Authorization: Bearer
+      // undefined` when no token is given, which the public Koios API
+      // rejects with 403. For a standard Koios host, use the network-name
+      // constructor instead, which omits the header entirely (keyless).
+      const standard = config.url.match(
+        /^https:\/\/(preprod|preview|api)\.koios\.rest\/api\/v1\/?$/,
+      );
+      return standard
+        ? new KoiosProvider(standard[1]!)
+        : new KoiosProvider(config.url);
+    }
     case "blockfrost":
       // A URL (not a project id) selects Mesh's custom-endpoint mode.
       return new BlockfrostProvider(config.url);
